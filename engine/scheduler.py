@@ -72,9 +72,10 @@ class SchedulerEngine:
             return None
         
         schedule = {}
-        for (party_id, date), var in self.party_vars.items():
+        # party in keys is a PartyRequest object; store its `party_id` string for downstream code
+        for (party, date), var in self.party_vars.items():
             if pulp.value(var) == 1:
-                schedule[date] = party_id
+                schedule[date] = party.party_id
         return schedule
 
 def load_host_from_json(file_path):
@@ -103,6 +104,7 @@ def load_hosts_from_directory(dir_path):
             continue
         path = os.path.join(dir_path, entry)
         try:
+            print(f'path = {path}')
             host = load_host_from_json(path)
             hosts.append(host)
         except Exception as e:

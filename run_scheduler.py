@@ -39,16 +39,19 @@ def run_full_pipeline(dir_path):
     # Step 3: Visualize the solution
     print("📊 Creating visualizations...")
     visualize_schedule(schedule, hosts)
-    create_visual_html(schedule, hosts, output_dir='data')
+    # Ensure output directory exists and pass a full file path to the HTML creator
+    os.makedirs('data', exist_ok=True)
+    html_path = os.path.join('data', 'schedule_visualization.html')
+    create_visual_html(schedule, hosts, output_file=html_path)
     
     # Step 4: Save the solution
     print("\nINFO: Saving solution files...")
-    solution_data = save_solution(schedule, hosts, output_dir='data')
+    solutions_dir = os.path.join('data', 'solutions')
+    solution_data = save_solution(schedule, hosts, output_dir=solutions_dir)
     
     # Step 5: Notify hosts
     print("\nINFO: Generating notifications...")
-    send_notifications_to_console(solution_data)
-    save_notifications_to_file(solution_data, output_dir='data')
+    save_notifications_to_file(solution_data, output_dir=solutions_dir)
     
     print("\n✨ Pipeline completed successfully!")
 

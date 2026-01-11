@@ -173,7 +173,8 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
     </html>
     """
     
-    with open(output_file, 'w') as f:
+    # Write using UTF-8 to support emoji and other unicode characters
+    with open(output_file, 'w', encoding='utf-8') as f:
         f.write(html_content)
     
     print(f"\n✅ HTML visualization saved to {output_file}")

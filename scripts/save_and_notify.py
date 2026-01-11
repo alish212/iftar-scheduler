@@ -4,7 +4,7 @@ from datetime import datetime
 from collections import defaultdict
 
 
-def save_solution(schedule, hosts, output_dir='data'):
+def save_solution(schedule, hosts, output_dir=os.path.join('data', 'solutions')):
     """
     Save the solution as JSON files for each host.
     Each host gets a file with their scheduled parties and notification details.
@@ -58,16 +58,16 @@ def save_solution(schedule, hosts, output_dir='data'):
         }
         solution_data['hosts'][host_name] = host_data
         
-        # Save individual host notification file
+        # Save individual host solution file
         host_file = os.path.join(output_dir, f"{host_name}_schedule_solution.json")
-        with open(host_file, 'w') as f:
-            json.dump(host_data, f, indent=2)
+        with open(host_file, 'w', encoding='utf-8') as f:
+            json.dump(host_data, f, indent=2, ensure_ascii=False)
         print(f"✅ Saved schedule for {host_name}: {host_file}")
     
     # Save overall solution file
     solution_file = os.path.join(output_dir, 'complete_schedule_solution.json')
-    with open(solution_file, 'w') as f:
-        json.dump(solution_data, f, indent=2)
+    with open(solution_file, 'w', encoding='utf-8') as f:
+        json.dump(solution_data, f, indent=2, ensure_ascii=False)
     print(f"\n✅ Saved complete solution: {solution_file}")
     
     return solution_data
@@ -103,9 +103,7 @@ YOUR SCHEDULED PARTIES:
         notification += f"""
 Party #{idx}
   📅 Date: {party['date']}
-  🎉 Party ID: {party['party_id']}
   👥 Guests: {', '.join(party['guests']) if party['guests'] else 'Just you'}
-  📋 All Participants: {', '.join(party['all_participants'])}
 """
     
     notification += f"""
@@ -138,7 +136,7 @@ def send_notifications_to_console(solution_data):
         print(notification)
 
 
-def save_notifications_to_file(solution_data, output_dir='data'):
+def save_notifications_to_file(solution_data, output_dir=os.path.join('data', 'solutions')):
     """
     Save notification messages to separate text files for each host.
     
@@ -146,15 +144,17 @@ def save_notifications_to_file(solution_data, output_dir='data'):
         solution_data: Complete solution data
         output_dir: Directory to save notification files
     """
-    os.makedirs(output_dir, exist_ok=True)
-    
+    # Save notifications inside a subfolder so they don't mix with input host JSONs
+    notifications_dir = os.path.join(output_dir, 'notifications')
+    os.makedirs(notifications_dir, exist_ok=True)
+
     for host_name, host_schedule in solution_data['hosts'].items():
         notification = generate_host_notification(host_name, host_schedule)
-        notification_file = os.path.join(output_dir, f"{host_name}_notification.txt")
-        
-        with open(notification_file, 'w') as f:
+        notification_file = os.path.join(notifications_dir, f"{host_name}_notification.txt")
+
+        with open(notification_file, 'w', encoding='utf-8') as f:
             f.write(notification)
-        
+
         print(f"✅ Saved notification for {host_name}: {notification_file}")
 
 
