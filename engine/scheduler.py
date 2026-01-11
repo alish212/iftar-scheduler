@@ -1,7 +1,8 @@
 import json
 import pulp
+import os
 
-from guests import Guest, Host, PartyRequest
+from engine.guests import Guest, Host
 
 # context for copilot: This problem solves party scheduling using constrained integer programming.
 
@@ -76,22 +77,45 @@ class SchedulerEngine:
                 schedule[date] = party_id
         return schedule
 
-def load_hosts_from_json(file_path):
+def load_host_from_json(file_path):
     with open(file_path, 'r') as file:
-        data = json.load(file)
-        hosts = []
-        for host_data in data['hosts']:
-            host = Host(host_data['name'], available_dates=host_data['available_dates'])
-            for party in host_data['parties']:
-                guests = [Guest(guest_name) for guest_name in party['guests']]
-                host.add_party(guests)
+        # TODO: check for load errors
+        host_data = json.load(file)['host']
+        host = Host(host_data['name'], available_dates=host_data['available_dates'])
+        for party in host_data['parties']:
+            guests = [Guest(guest_name) for guest_name in party['guests']]
+            host.add_party(guests)
+    return host
+
+
+def load_hosts_from_directory(dir_path):
+    """Load all host JSON files from a directory and return a list of Host objects.
+
+    Assumes each JSON file contains a single host object under the top-level key "host".
+    This function simply calls `load_host_from_json` for each `.json` file in `dir_path`.
+    """
+    hosts = []
+    if not os.path.isdir(dir_path):
+        raise ValueError(f"Directory not found: {dir_path}")
+
+    for entry in sorted(os.listdir(dir_path)):
+        if not entry.lower().endswith('.json'):
+            continue
+        path = os.path.join(dir_path, entry)
+        try:
+            host = load_host_from_json(path)
             hosts.append(host)
-        return hosts
+        except Exception as e:
+            print(f"Error! {path}: failed to load host ({e})")
+            raise RuntimeError(e)
+
+    return hosts
 
 if __name__ == "__main__":
     # Load hosts from JSON file
-    hosts = load_hosts_from_json('path_to_your_file.json')
+    host = load_host_from_json('data/Alice_parties.json')
     
+    hosts = [host]
     # Initialize the scheduler
     scheduler = SchedulerEngine(hosts=hosts)
     result = scheduler.solve()

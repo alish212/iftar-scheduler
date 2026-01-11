@@ -1,0 +1,26 @@
+[project]
+name = "party-scheduler"
+version = "0.1.0"
+description = "Party scheduling solver and helper scripts"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+
+# Runtime dependencies
+dependencies = [
+    "pulp>=2.7",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+exclude = [
+    "data",
+    "data.*",
+    "engine",
+    "engine.*",
+    "scripts",
+    "scripts.*",
+]
