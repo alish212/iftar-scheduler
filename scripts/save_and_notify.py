@@ -34,19 +34,33 @@ def save_solution(schedule, hosts, output_dir=os.path.join('data', 'solutions'))
     
     # Group scheduled parties by host
     host_schedule = defaultdict(list)
-    for date, party_id in schedule.items():
-        party = party_details[party_id]
-        host_schedule[party['host']].append({
-            'date': date,
-            'party_id': party_id,
-            'guests': party['guests'],
-            'all_participants': party['all_participants']
-        })
+    for date, party_ids in schedule.items():
+        # Handle both single party_id and list of party_ids
+        if isinstance(party_ids, list):
+            for party_id in party_ids:
+                if party_id in party_details:
+                    party = party_details[party_id]
+                    host_schedule[party['host']].append({
+                        'date': date,
+                        'party_id': party_id,
+                        'guests': party['guests'],
+                        'all_participants': party['all_participants']
+                    })
+        else:
+            if party_ids in party_details:
+                party = party_details[party_ids]
+                host_schedule[party['host']].append({
+                    'date': date,
+                    'party_id': party_ids,
+                    'guests': party['guests'],
+                    'all_participants': party['all_participants']
+                })
     
     # Save solution for each host
+    total_scheduled_parties = sum(len(party_ids) if isinstance(party_ids, list) else 1 for party_ids in schedule.values())
     solution_data = {
         'generated_at': datetime.now().isoformat(),
-        'total_parties_scheduled': len(schedule),
+        'total_parties_scheduled': total_scheduled_parties,
         'hosts': {}
     }
     

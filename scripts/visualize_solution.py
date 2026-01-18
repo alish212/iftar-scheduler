@@ -27,24 +27,32 @@ def visualize_schedule(schedule, hosts):
     
     # Group by date
     schedule_by_date = defaultdict(list)
-    for date, party_id in schedule.items():
-        schedule_by_date[date].append(party_details[party_id])
+    for date, party_ids in schedule.items():
+        # Handle both single party_id and list of party_ids
+        if isinstance(party_ids, list):
+            for party_id in party_ids:
+                if party_id in party_details:
+                    schedule_by_date[date].append(party_details[party_id])
+        else:
+            if party_ids in party_details:
+                schedule_by_date[date].append(party_details[party_ids])
     
     # Print visualization
-    print("\n" + "="*80)
-    print("PARTY SCHEDULE VISUALIZATION".center(80))
-    print("="*80 + "\n")
+    # print("\n" + "="*80)
+    # print("PARTY SCHEDULE VISUALIZATION".center(80))
+    # print("="*80 + "\n")
     
-    for date in sorted(schedule_by_date.keys()):
-        print(f"\n📅 {date}")
-        print("-" * 80)
-        for party in schedule_by_date[date]:
-            print(f"  🎉 {party['party_id']}")
-            print(f"     Host: {party['host']}")
-            print(f"     Guests: {', '.join(party['guests']) if party['guests'] else 'No additional guests'}")
+    # for date in sorted(schedule_by_date.keys()):
+    #     print(f"\n📅 {date}")
+    #     print("-" * 80)
+    #     for party in schedule_by_date[date]:
+    #         print(f"  🎉 {party['party_id']}")
+    #         print(f"     Host: {party['host']}")
+    #         print(f"     Guests: {', '.join(party['guests']) if party['guests'] else 'No additional guests'}")
     
-    print("\n" + "="*80)
-    print(f"Total Parties Scheduled: {len(schedule)}")
+    # print("\n" + "="*80)
+    total_scheduled = sum(len(parties) for parties in schedule_by_date.values())
+    print(f"Total Parties Scheduled: {total_scheduled}")
     print("="*80 + "\n")
 
 
@@ -73,8 +81,15 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
     
     # Group by date
     schedule_by_date = defaultdict(list)
-    for date, party_id in schedule.items():
-        schedule_by_date[date].append(party_details[party_id])
+    for date, party_ids in schedule.items():
+        # Handle both single party_id and list of party_ids
+        if isinstance(party_ids, list):
+            for party_id in party_ids:
+                if party_id in party_details:
+                    schedule_by_date[date].append(party_details[party_id])
+        else:
+            if party_ids in party_details:
+                schedule_by_date[date].append(party_details[party_ids])
     
     # Create HTML
     html_content = """
@@ -167,7 +182,7 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
     html_content += f"""
         </div>
         <div class="summary">
-            <strong>Total Parties Scheduled: {len(schedule)}</strong>
+            <strong>Total Parties Scheduled: {sum(len(parties) for parties in schedule_by_date.values())}</strong>
         </div>
     </body>
     </html>

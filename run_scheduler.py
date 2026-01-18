@@ -28,14 +28,12 @@ def run_full_pipeline(dir_path):
     # Step 2: Solve the scheduling problem
     print("INFO: Solving party scheduling problem...")
     scheduler = SchedulerEngine(hosts=hosts)
-    schedule = scheduler.solve()
+    schedule, stats = scheduler.solve()
     
     if not schedule:
         print("ERROR: No valid schedule found!")
         return
-    
-    print(f"INFO: Found solution with {len(schedule)} scheduled parties!\n")
-    
+        
     # Step 3: Visualize the solution
     print("📊 Creating visualizations...")
     visualize_schedule(schedule, hosts)
@@ -55,6 +53,11 @@ def run_full_pipeline(dir_path):
     
     print("\n✨ Pipeline completed successfully!")
 
+    print(f"\n✅ Solution Summary:"
+          f"\n  - Total Parties: {stats.get('total_parties', 0)}"
+          f"\n  - Total Parties Scheduled: {stats.get('scheduled_parties', 0)}"
+          f"\n  - Total Parties Unscheduled: {stats.get('unscheduled_parties', 0)}"
+            )
 
 if __name__ == "__main__":
     # Example usage - modify the path to your JSON file

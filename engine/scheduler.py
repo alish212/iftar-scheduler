@@ -1,6 +1,7 @@
 import json
 import pulp
 import os
+import random
 
 from engine.guests import Guest, Host
 
@@ -17,17 +18,18 @@ class SchedulerEngine:
         self.valid_options = [] # Flattened lis of valid slots
         
     def _pre_process(self) -> None:
-        """ Pruning Phase: Generate only valid decision variables.
+        """ Pruning Phase: Generate only valid decision variables and shuffle for better solver performance.
         """
         for host in self.hosts:
             for party in host.party_requests:
                 for date in host.available_dates:
                     if party.can_schedule_on(date):
                         self.valid_options.append((party, date))
-                        # var_name = f"{party.party_id}_on_{date}"
-                        # var = pulp.LpVariable(var_name, cat='Binary')
-                        # self.party_vars[(party.party_id, date)] = var
-                        # self.valid_options.append((party, date, var))
+        
+        # Shuffle valid options to randomize variable ordering
+        # This can help solver escape poor branch-and-bound paths
+        random.shuffle(self.valid_options)
+        print(f"✓ Shuffled {len(self.valid_options)} valid party-date options")
                         
     def _build_constrains(self) -> None:
         # 1. Create Binary Varaibles 
@@ -60,10 +62,42 @@ class SchedulerEngine:
         self.problem += pulp.lpSum(self.party_vars.values())
         
         # Solve the problem
-        status = self.problem.solve()
+        status = self.problem.solve(
+                pulp.PULP_CBC_CMD(
+                msg=1,
+                timeLimit=30,  # Set max time (seconds)
+                gapRel=0.05,   # Accept 5% gap from optimum
+                threads=4     # Use parallel threads
+            )
+        )
         print(f"Solver Status: {pulp.LpStatus[status]}")
 
-        return self._format_results(status)
+        schedule = self._format_results(status)
+        
+        # Print scheduling summary
+        stats = {}
+        if schedule:
+            all_parties = {p.party_id for host in self.hosts for p in host.party_requests}
+            scheduled_parties = set()
+            for parties_list in schedule.values():
+                scheduled_parties.update(parties_list)
+            
+            unscheduled_parties = all_parties - scheduled_parties
+            
+            print(f"\n📊 Scheduling Summary:")
+            print(f"  Total parties: {len(all_parties)}")
+            print(f"  Scheduled parties: {len(scheduled_parties)}")
+            print(f"  Unscheduled parties: {len(unscheduled_parties)}")
+            stats["total_parties"] = len(all_parties)
+            stats["scheduled_parties"] = len(scheduled_parties)
+            stats["unscheduled_parties"] = len(unscheduled_parties)
+            
+            if unscheduled_parties:
+                print(f"\n❌ Unscheduled parties ({len(unscheduled_parties)}):")
+                for party_id in sorted(unscheduled_parties):
+                    print(f"    - {party_id}")
+        
+        return schedule, stats
     
     def _format_results(self, status) -> dict:
         """ Format the results into a readable dictionary.
@@ -72,10 +106,11 @@ class SchedulerEngine:
             return None
         
         schedule = {}
-        # party in keys is a PartyRequest object; store its `party_id` string for downstream code
         for (party, date), var in self.party_vars.items():
             if pulp.value(var) == 1:
-                schedule[date] = party.party_id
+                if date not in schedule:
+                    schedule[date] = []
+                schedule[date].append(party.party_id)
         return schedule
 
 def load_host_from_json(file_path):
