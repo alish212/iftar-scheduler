@@ -5,54 +5,54 @@ from collections import defaultdict
 
 def visualize_schedule(schedule, hosts):
     """
-    Visualize the party schedule in a human-readable format.
+    Visualize the iftar schedule in a human-readable format.
     
     Args:
-        schedule: Dictionary mapping dates to party_ids
+        schedule: Dictionary mapping dates to iftar_ids
         hosts: List of Host objects
     """
     if not schedule:
         print("No schedule found.")
         return
     
-    # Create a mapping of party_id to party details
-    party_details = {}
+    # Create a mapping of iftar_id to iftar details
+    iftar_details = {}
     for host in hosts:
-        for party in host.party_requests:
-            party_details[party.party_id] = {
-                'party_id': party.party_id,
+        for iftar in host.iftar_requests:
+            iftar_details[iftar.iftar_id] = {
+                'iftar_id': iftar.iftar_id,
                 'host': host.name,
-                'guests': [g.name for g in party.participants if g.name != host.name]
+                'guests': [g.name for g in iftar.participants if g.name != host.name]
             }
     
     # Group by date
     schedule_by_date = defaultdict(list)
-    for date, party_ids in schedule.items():
-        # Handle both single party_id and list of party_ids
-        if isinstance(party_ids, list):
-            for party_id in party_ids:
-                if party_id in party_details:
-                    schedule_by_date[date].append(party_details[party_id])
+    for date, iftar_ids in schedule.items():
+        # Handle both single iftar_id and list of iftar_ids
+        if isinstance(iftar_ids, list):
+            for iftar_id in iftar_ids:
+                if iftar_id in iftar_details:
+                    schedule_by_date[date].append(iftar_details[iftar_id])
         else:
-            if party_ids in party_details:
-                schedule_by_date[date].append(party_details[party_ids])
+            if iftar_ids in iftar_details:
+                schedule_by_date[date].append(iftar_details[iftar_ids])
     
     # Print visualization
     # print("\n" + "="*80)
-    # print("PARTY SCHEDULE VISUALIZATION".center(80))
+    # print("IFTAR SCHEDULE VISUALIZATION".center(80))
     # print("="*80 + "\n")
     
     # for date in sorted(schedule_by_date.keys()):
     #     print(f"\n📅 {date}")
     #     print("-" * 80)
-    #     for party in schedule_by_date[date]:
-    #         print(f"  🎉 {party['party_id']}")
-    #         print(f"     Host: {party['host']}")
-    #         print(f"     Guests: {', '.join(party['guests']) if party['guests'] else 'No additional guests'}")
+    #     for iftar in schedule_by_date[date]:
+    #         print(f"  🎉 {iftar['iftar_id']}")
+    #         print(f"     Host: {iftar['host']}")
+    #         print(f"     Guests: {', '.join(iftar['guests']) if iftar['guests'] else 'No additional guests'}")
     
     # print("\n" + "="*80)
-    total_scheduled = sum(len(parties) for parties in schedule_by_date.values())
-    print(f"Total Parties Scheduled: {total_scheduled}")
+    total_scheduled = sum(len(iftars) for iftars in schedule_by_date.values())
+    print(f"Total Iftars Scheduled: {total_scheduled}")
     print("="*80 + "\n")
 
 
@@ -61,7 +61,7 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
     Create an HTML visualization of the schedule.
     
     Args:
-        schedule: Dictionary mapping dates to party_ids
+        schedule: Dictionary mapping dates to iftar_ids
         hosts: List of Host objects
         output_file: Path to save the HTML file
     """
@@ -69,34 +69,34 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
         print("No schedule to visualize.")
         return
     
-    # Create a mapping of party_id to party details
-    party_details = {}
+    # Create a mapping of iftar_id to iftar details
+    iftar_details = {}
     for host in hosts:
-        for party in host.party_requests:
-            party_details[party.party_id] = {
-                'party_id': party.party_id,
+        for iftar in host.iftar_requests:
+            iftar_details[iftar.iftar_id] = {
+                'iftar_id': iftar.iftar_id,
                 'host': host.name,
-                'guests': [g.name for g in party.participants if g.name != host.name]
+                'guests': [g.name for g in iftar.participants if g.name != host.name]
             }
     
     # Group by date
     schedule_by_date = defaultdict(list)
-    for date, party_ids in schedule.items():
-        # Handle both single party_id and list of party_ids
-        if isinstance(party_ids, list):
-            for party_id in party_ids:
-                if party_id in party_details:
-                    schedule_by_date[date].append(party_details[party_id])
+    for date, iftar_ids in schedule.items():
+        # Handle both single iftar_id and list of iftar_ids
+        if isinstance(iftar_ids, list):
+            for iftar_id in iftar_ids:
+                if iftar_id in iftar_details:
+                    schedule_by_date[date].append(iftar_details[iftar_id])
         else:
-            if party_ids in party_details:
-                schedule_by_date[date].append(party_details[party_ids])
+            if iftar_ids in iftar_details:
+                schedule_by_date[date].append(iftar_details[iftar_ids])
     
     # Create HTML
     html_content = """
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Party Schedule Visualization</title>
+        <title>Iftar Schedule Visualization</title>
         <style>
             body {
                 font-family: Arial, sans-serif;
@@ -126,14 +126,14 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
                 padding-bottom: 10px;
                 margin-bottom: 15px;
             }
-            .party-card {
+            .iftar-card {
                 background-color: #f9f9f9;
                 border-left: 5px solid #e74c3c;
                 padding: 12px;
                 margin: 10px 0;
                 border-radius: 4px;
             }
-            .party-id {
+            .iftar-id {
                 font-weight: bold;
                 color: #c0392b;
                 font-size: 16px;
@@ -158,7 +158,7 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
         </style>
     </head>
     <body>
-        <h1>🎉 Party Schedule Visualization</h1>
+        <h1>🎉 Iftar Schedule Visualization</h1>
         <div class="schedule-container">
     """
     
@@ -168,12 +168,12 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
             <div class="date-section">
                 <div class="date-header">📅 {date}</div>
         """
-        for party in schedule_by_date[date]:
-            guests_text = ', '.join(party['guests']) if party['guests'] else 'No additional guests'
+        for iftar in schedule_by_date[date]:
+            guests_text = ', '.join(iftar['guests']) if iftar['guests'] else 'No additional guests'
             html_content += f"""
-                <div class="party-card">
-                    <div class="party-id">{party['party_id']}</div>
-                    <div class="host-name">Host: {party['host']}</div>
+                <div class="iftar-card">
+                    <div class="iftar-id">{iftar['iftar_id']}</div>
+                    <div class="host-name">Host: {iftar['host']}</div>
                     <div class="guests-list">Guests: {guests_text}</div>
                 </div>
             """
@@ -182,7 +182,7 @@ def create_visual_html(schedule, hosts, output_file='schedule_visualization.html
     html_content += f"""
         </div>
         <div class="summary">
-            <strong>Total Parties Scheduled: {sum(len(parties) for parties in schedule_by_date.values())}</strong>
+            <strong>Total Iftars Scheduled: {sum(len(iftars) for iftars in schedule_by_date.values())}</strong>
         </div>
     </body>
     </html>

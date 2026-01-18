@@ -5,50 +5,50 @@ import random
 
 from engine.guests import Guest, Host
 
-# context for copilot: This problem solves party scheduling using constrained integer programming.
+# context for copilot: This problem solves iftar scheduling using constrained integer programming.
 
 class SchedulerEngine:
-    """Solves Constrained Integer Programming for Maximizing the total number of organized parties
+    """Solves Constrained Integer Programming for Maximizing the total number of organized iftars
     """
     
     def __init__(self, hosts) -> None:
         self.hosts = hosts
-        self.problem = pulp.LpProblem("Party_Scheduler", pulp.LpMaximize)
-        self.party_vars = {} # Maps(party_id, day) -> binary variable indicating if party is scheduled on that day
+        self.problem = pulp.LpProblem("Iftar_Scheduler", pulp.LpMaximize)
+        self.iftar_vars = {} # Maps(iftar_id, day) -> binary variable indicating if iftar is scheduled on that day
         self.valid_options = [] # Flattened lis of valid slots
         
     def _pre_process(self) -> None:
         """ Pruning Phase: Generate only valid decision variables and shuffle for better solver performance.
         """
         for host in self.hosts:
-            for party in host.party_requests:
+            for iftar in host.iftar_requests:
                 for date in host.available_dates:
-                    if party.can_schedule_on(date):
-                        self.valid_options.append((party, date))
+                    if iftar.can_schedule_on(date):
+                        self.valid_options.append((iftar, date))
         
         # Shuffle valid options to randomize variable ordering
         # This can help solver escape poor branch-and-bound paths
         random.shuffle(self.valid_options)
-        print(f"✓ Shuffled {len(self.valid_options)} valid party-date options")
+        print(f"✓ Shuffled {len(self.valid_options)} valid iftar-date options")
                         
     def _build_constrains(self) -> None:
         # 1. Create Binary Varaibles 
-        for party, date in self.valid_options:
-            self.party_vars[(party, date)] = pulp.LpVariable(f"x_{party.party_id}_{date}", cat='Binary')
+        for iftar, date in self.valid_options:
+            self.iftar_vars[(iftar, date)] = pulp.LpVariable(f"x_{iftar.iftar_id}_{date}", cat='Binary')
             
-        # 2. Constraint: Each party can be scheduled at most once
-        all_parties = {p for p, d in self.valid_options}
-        for party in all_parties:
-            relevant_vars = [self.party_vars[(p,d)] for p, d in self.valid_options if p == party]
+        # 2. Constraint: Each iftar can be scheduled at most once
+        all_iftars = {p for p, d in self.valid_options}
+        for iftar in all_iftars:
+            relevant_vars = [self.iftar_vars[(p,d)] for p, d in self.valid_options if p == iftar]
             self.problem += pulp.lpSum(relevant_vars) <= 1
             
-        # 3. Constraint: A guest can attend at most one party per day
+        # 3. Constraint: A guest can attend at most one iftar per day
         guest_date_map = {}
-        for party, date in self.valid_options:
-            for guest in party.participants:
+        for iftar, date in self.valid_options:
+            for guest in iftar.participants:
                 if (guest.name, date) not in guest_date_map:
                     guest_date_map[(guest.name, date)] = []
-                guest_date_map[(guest.name, date)].append(self.party_vars[(party, date)])
+                guest_date_map[(guest.name, date)].append(self.iftar_vars[(iftar, date)])
         for (guest_name, date), vars_list in guest_date_map.items():
             self.problem += pulp.lpSum(vars_list) <= 1  
             
@@ -58,8 +58,8 @@ class SchedulerEngine:
         self._pre_process()
         self._build_constrains()
         
-        # Objective: Maximize the number of scheduled parties
-        self.problem += pulp.lpSum(self.party_vars.values())
+        # Objective: Maximize the number of scheduled iftars
+        self.problem += pulp.lpSum(self.iftar_vars.values())
         
         # Solve the problem
         status = self.problem.solve(
@@ -77,25 +77,25 @@ class SchedulerEngine:
         # Print scheduling summary
         stats = {}
         if schedule:
-            all_parties = {p.party_id for host in self.hosts for p in host.party_requests}
-            scheduled_parties = set()
-            for parties_list in schedule.values():
-                scheduled_parties.update(parties_list)
+            all_iftars = {p.iftar_id for host in self.hosts for p in host.iftar_requests}
+            scheduled_iftars = set()
+            for iftars_list in schedule.values():
+                scheduled_iftars.update(iftars_list)
             
-            unscheduled_parties = all_parties - scheduled_parties
+            unscheduled_iftars = all_iftars - scheduled_iftars
             
             print(f"\n📊 Scheduling Summary:")
-            print(f"  Total parties: {len(all_parties)}")
-            print(f"  Scheduled parties: {len(scheduled_parties)}")
-            print(f"  Unscheduled parties: {len(unscheduled_parties)}")
-            stats["total_parties"] = len(all_parties)
-            stats["scheduled_parties"] = len(scheduled_parties)
-            stats["unscheduled_parties"] = len(unscheduled_parties)
+            print(f"  Total iftars: {len(all_iftars)}")
+            print(f"  Scheduled iftars: {len(scheduled_iftars)}")
+            print(f"  Unscheduled iftars: {len(unscheduled_iftars)}")
+            stats["total_parties"] = len(all_iftars)
+            stats["scheduled_parties"] = len(scheduled_iftars)
+            stats["unscheduled_parties"] = len(unscheduled_iftars)
             
-            if unscheduled_parties:
-                print(f"\n❌ Unscheduled parties ({len(unscheduled_parties)}):")
-                for party_id in sorted(unscheduled_parties):
-                    print(f"    - {party_id}")
+            if unscheduled_iftars:
+                print(f"\n❌ Unscheduled iftars ({len(unscheduled_iftars)}):")
+                for iftar_id in sorted(unscheduled_iftars):
+                    print(f"    - {iftar_id}")
         
         return schedule, stats
     
@@ -106,11 +106,11 @@ class SchedulerEngine:
             return None
         
         schedule = {}
-        for (party, date), var in self.party_vars.items():
+        for (iftar, date), var in self.iftar_vars.items():
             if pulp.value(var) == 1:
                 if date not in schedule:
                     schedule[date] = []
-                schedule[date].append(party.party_id)
+                schedule[date].append(iftar.iftar_id)
         return schedule
 
 def load_host_from_json(file_path):
@@ -118,9 +118,9 @@ def load_host_from_json(file_path):
         # TODO: check for load errors
         host_data = json.load(file)['host']
         host = Host(host_data['name'], available_dates=host_data['available_dates'])
-        for party in host_data['parties']:
-            guests = [Guest(guest_name) for guest_name in party['guests']]
-            host.add_party(guests)
+        for iftar in host_data['iftars']:
+            guests = [Guest(guest_name) for guest_name in iftar['guests']]
+            host.add_iftar(guests)
     return host
 
 
@@ -150,7 +150,7 @@ def load_hosts_from_directory(dir_path):
 
 if __name__ == "__main__":
     # Load hosts from JSON file
-    host = load_host_from_json('data/Alice_parties.json')
+    host = load_host_from_json('data/Alice_iftars.json')
     
     hosts = [host]
     # Initialize the scheduler

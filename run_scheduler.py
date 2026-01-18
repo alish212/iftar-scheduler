@@ -11,7 +11,7 @@ from scripts.save_and_notify import save_solution, send_notifications_to_console
 
 def run_full_pipeline(dir_path):
     """
-    Run the complete party scheduling pipeline:
+    Run the complete iftar scheduling pipeline:
     1. Load hosts from JSON
     2. Solve the scheduling problem
     3. Visualize the solution
@@ -19,14 +19,14 @@ def run_full_pipeline(dir_path):
     5. Notify hosts
     
     Args:
-        json_file_path: Path to the JSON file with host and party data
+        json_file_path: Path to the JSON file with host and iftar data
     """
-    print("🎉 Starting Party Scheduler Pipeline...\n")
+    print("🎉 Starting Iftar Scheduler Pipeline...\n")
     
     # Step 1: Load hosts from JSON
     hosts = load_hosts_from_directory(dir_path)
     # Step 2: Solve the scheduling problem
-    print("INFO: Solving party scheduling problem...")
+    print("INFO: Solving iftar scheduling problem...")
     scheduler = SchedulerEngine(hosts=hosts)
     schedule, stats = scheduler.solve()
     
@@ -54,9 +54,9 @@ def run_full_pipeline(dir_path):
     print("\n✨ Pipeline completed successfully!")
 
     print(f"\n✅ Solution Summary:"
-          f"\n  - Total Parties: {stats.get('total_parties', 0)}"
-          f"\n  - Total Parties Scheduled: {stats.get('scheduled_parties', 0)}"
-          f"\n  - Total Parties Unscheduled: {stats.get('unscheduled_parties', 0)}"
+          f"\n  - Total Iftars: {stats.get('total_parties', 0)}"
+          f"\n  - Total Iftars Scheduled: {stats.get('scheduled_parties', 0)}"
+          f"\n  - Total Iftars Unscheduled: {stats.get('unscheduled_parties', 0)}"
             )
 
 if __name__ == "__main__":

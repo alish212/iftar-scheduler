@@ -7,10 +7,10 @@ from collections import defaultdict
 def save_solution(schedule, hosts, output_dir=os.path.join('data', 'solutions')):
     """
     Save the solution as JSON files for each host.
-    Each host gets a file with their scheduled parties and notification details.
+    Each host gets a file with their scheduled iftars and notification details.
     
     Args:
-        schedule: Dictionary mapping dates to party_ids
+        schedule: Dictionary mapping dates to iftar_ids
         hosts: List of Host objects
         output_dir: Directory to save the solution files
     """
@@ -21,54 +21,54 @@ def save_solution(schedule, hosts, output_dir=os.path.join('data', 'solutions'))
     # Create output directory if it doesn't exist
     os.makedirs(output_dir, exist_ok=True)
     
-    # Create a mapping of party_id to party details
-    party_details = {}
+    # Create a mapping of iftar_id to iftar details
+    iftar_details = {}
     for host in hosts:
-        for party in host.party_requests:
-            party_details[party.party_id] = {
-                'party_id': party.party_id,
+        for iftar in host.iftar_requests:
+            iftar_details[iftar.iftar_id] = {
+                'iftar_id': iftar.iftar_id,
                 'host': host.name,
-                'guests': [g.name for g in party.participants if g.name != host.name],
-                'all_participants': [g.name for g in party.participants]
+                'guests': [g.name for g in iftar.participants if g.name != host.name],
+                'all_participants': [g.name for g in iftar.participants]
             }
     
-    # Group scheduled parties by host
+    # Group scheduled iftars by host
     host_schedule = defaultdict(list)
-    for date, party_ids in schedule.items():
-        # Handle both single party_id and list of party_ids
-        if isinstance(party_ids, list):
-            for party_id in party_ids:
-                if party_id in party_details:
-                    party = party_details[party_id]
-                    host_schedule[party['host']].append({
+    for date, iftar_ids in schedule.items():
+        # Handle both single iftar_id and list of iftar_ids
+        if isinstance(iftar_ids, list):
+            for iftar_id in iftar_ids:
+                if iftar_id in iftar_details:
+                    iftar = iftar_details[iftar_id]
+                    host_schedule[iftar['host']].append({
                         'date': date,
-                        'party_id': party_id,
-                        'guests': party['guests'],
-                        'all_participants': party['all_participants']
+                        'iftar_id': iftar_id,
+                        'guests': iftar['guests'],
+                        'all_participants': iftar['all_participants']
                     })
         else:
-            if party_ids in party_details:
-                party = party_details[party_ids]
-                host_schedule[party['host']].append({
+            if iftar_ids in iftar_details:
+                iftar = iftar_details[iftar_ids]
+                host_schedule[iftar['host']].append({
                     'date': date,
-                    'party_id': party_ids,
-                    'guests': party['guests'],
-                    'all_participants': party['all_participants']
+                    'iftar_id': iftar_ids,
+                    'guests': iftar['guests'],
+                    'all_participants': iftar['all_participants']
                 })
     
     # Save solution for each host
-    total_scheduled_parties = sum(len(party_ids) if isinstance(party_ids, list) else 1 for party_ids in schedule.values())
+    total_scheduled_iftars = sum(len(iftar_ids) if isinstance(iftar_ids, list) else 1 for iftar_ids in schedule.values())
     solution_data = {
         'generated_at': datetime.now().isoformat(),
-        'total_parties_scheduled': total_scheduled_parties,
+        'total_iftars_scheduled': total_scheduled_iftars,
         'hosts': {}
     }
     
-    for host_name, parties in host_schedule.items():
+    for host_name, iftars in host_schedule.items():
         host_data = {
             'name': host_name,
-            'scheduled_parties': sorted(parties, key=lambda x: x['date']),
-            'total_parties': len(parties)
+            'scheduled_iftars': sorted(iftars, key=lambda x: x['date']),
+            'total_iftars': len(iftars)
         }
         solution_data['hosts'][host_name] = host_data
         
@@ -89,7 +89,7 @@ def save_solution(schedule, hosts, output_dir=os.path.join('data', 'solutions'))
 
 def generate_host_notification(host_name, schedule_data):
     """
-    Generate a notification message for a host about their scheduled parties.
+    Generate a notification message for a host about their scheduled iftars.
     
     Args:
         host_name: Name of the host
@@ -100,24 +100,24 @@ def generate_host_notification(host_name, schedule_data):
     """
     notification = f"""
 {'='*70}
-📧 PARTY SCHEDULE NOTIFICATION
+📧 IFTAR SCHEDULE NOTIFICATION
 {'='*70}
 
 Dear {host_name},
 
-We're excited to inform you that your parties have been scheduled!
+We're excited to inform you that your iftars have been scheduled!
 
 {'='*70}
-YOUR SCHEDULED PARTIES:
+YOUR SCHEDULED IFTARS:
 {'='*70}
 
 """
     
-    for idx, party in enumerate(schedule_data['scheduled_parties'], 1):
+    for idx, iftar in enumerate(schedule_data['scheduled_iftars'], 1):
         notification += f"""
-Party #{idx}
-  📅 Date: {party['date']}
-  👥 Guests: {', '.join(party['guests']) if party['guests'] else 'Just you'}
+Iftar #{idx}
+  📅 Date: {iftar['date']}
+  👥 Guests: {', '.join(iftar['guests']) if iftar['guests'] else 'Just you'}
 """
     
     notification += f"""
@@ -125,9 +125,9 @@ Party #{idx}
 {'='*70}
 SUMMARY
 {'='*70}
-Total parties scheduled: {schedule_data['total_parties']}
+Total iftars scheduled: {schedule_data['total_iftars']}
 
-Thank you for using Party Scheduler!
+Thank you for using Iftar Scheduler!
 {'='*70}
 """
     

@@ -1,0 +1,28 @@
+{
+    "host": {
+        "name": "Charlie",
+        "available_dates": [
+            "2026-02-17",
+            "2026-02-24",
+            "2026-02-26",
+            "2026-03-05",
+            "2026-03-10"
+        ],
+        "iftars": [
+            {
+                "guests": [
+                    "Alice",
+                    "Bob",
+                    "George"
+                ]
+            },
+            {
+                "guests": [
+                    "Hannah",
+                    "Iris",
+                    "Jack"
+                ]
+            }
+        ]
+    }
+}

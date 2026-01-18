@@ -1,7 +1,7 @@
 [project]
-name = "party-scheduler"
+name = "iftar-scheduler"
 version = "0.1.0"
-description = "Party scheduling solver and helper scripts"
+description = "Iftar scheduling solver and helper scripts"
 readme = "README.md"
 requires-python = ">=3.8"
 license = "MIT"

@@ -22,29 +22,29 @@ class Host(Guest):
     def __init__(self, name, available_dates, busy_dates=None) -> None:
         super().__init__(name, busy_dates)
         self.available_dates = set(available_dates)
-        self.party_requests = []
+        self.iftar_requests = []
     
-    def add_party(self, guests) -> None:
-        """ Add a party request to the host's list of organized parties.
+    def add_iftar(self, guests) -> None:
+        """ Add an iftar request to the host's list of organized iftars.
         """
-        pid = f"{self.name}_Party_{len(self.party_requests) + 1}"
-        new_part = PartyRequest(pid, self, guests)
-        self.party_requests.append(new_part)
+        pid = f"{self.name}_Iftar_{len(self.iftar_requests) + 1}"
+        new_iftar = IftarRequest(pid, self, guests)
+        self.iftar_requests.append(new_iftar)
         
-class PartyRequest:
-    """ Represents a request to schedule a party with multiple guests.
+class IftarRequest:
+    """ Represents a request to schedule an iftar with multiple guests.
     """
     
-    def __init__(self, party_id, host, invited_guests) -> None:
-        self.party_id = party_id
+    def __init__(self, iftar_id, host, invited_guests) -> None:
+        self.iftar_id = iftar_id
         self.host = host
         self.participants = set(invited_guests) | {host}
 
     def can_schedule_on(self, date) -> bool:
-        """ Check if the party can be scheduled on a given date.
+        """ Check if the iftar can be scheduled on a given date.
         """
         return all(guest.is_available(date) for guest in self.participants)
     
     def __repr__(self):
-        return f"PartyRequest({self.party_id}, Host: {self.host.name}, Guests: {[g.name for g in self.participants]})"
+        return f"IftarRequest({self.iftar_id}, Host: {self.host.name}, Guests: {[g.name for g in self.participants]})"
     
